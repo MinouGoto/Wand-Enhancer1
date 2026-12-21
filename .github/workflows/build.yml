@@ -1,0 +1,39 @@
+name: Build executable
+
+on:
+  workflow_dispatch:
+    inputs:
+      update_notifications:
+        description: 'Include GitHub release checks when Wand starts'
+        required: false
+        type: boolean
+        default: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install pnpm
+        run: npm install -g pnpm
+
+      - name: Build
+        shell: pwsh
+        run: |
+          if ("${{ inputs.update_notifications }}" -eq "true") {
+            ./build.ps1 -EnableUpdateNotifications
+          } else {
+            ./build.ps1
+          }
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WandEnhancer
+          path: WandEnhancer/bin/Release/WandEnhancer.exe
